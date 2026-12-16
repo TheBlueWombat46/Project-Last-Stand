@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Compiles the Unity Core sources (Assets/_Project/Core) as a plain .NET library so they can be
+    tested without the Unity editor (ADR-02). netstandard2.1 + C# 9 match what Unity 6 supports,
+    so code that builds here also builds in Unity.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>LastStand.Core</RootNamespace>
+    <AssemblyName>LastStand.Core</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/_Project/Core/**/*.cs" />
+  </ItemGroup>
+</Project>
