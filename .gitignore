@@ -144,3 +144,7 @@ crashlytics-build.properties
 /tests-dotnet/**/bin/
 /tests-dotnet/**/obj/
 /tests-dotnet/TestResults/
+
+# Build id written only during player builds (LastStand.Editor.BuildIdWriter)
+/Assets/_Project/Generated/
+/Assets/_Project/Generated.meta

@@ -4,6 +4,9 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/_Project/Scenes/CombatRoom.unity
+    guid: ef43d46d0b3d0ca4b80bc66889b681a5
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

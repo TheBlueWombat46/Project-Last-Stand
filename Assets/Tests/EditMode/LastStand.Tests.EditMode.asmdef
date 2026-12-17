@@ -3,6 +3,7 @@
     "rootNamespace": "LastStand.Tests.EditMode",
     "references": [
         "LastStand.Core",
+        "LastStand.Game",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

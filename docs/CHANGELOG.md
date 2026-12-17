@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — M1 increment 2: playable combat room
+
+- Assemblies: `LastStand.Game` (Unity adapters over Core), `LastStand.Debug` (namespace `LastStand.DevTools`; compiled only in the editor and development builds via define constraint `UNITY_EDITOR || DEVELOPMENT_BUILD`), `LastStand.Editor` (tools), `LastStand.Tests.PlayMode`.
+- Data assets (P3, AC-M1-02): `WeaponData`, `EnemyData`, `PlayerData`, `SpawnData`, `FeelData`, each converting to its Core type. **Last Stand > Generate Prototype Data** creates them in `Assets/_Project/Data` from `PrototypeContent` once and never overwrites; the assets are now the source of truth for tuning.
+- **Last Stand > Build Combat Room Scene** regenerates `Assets/_Project/Scenes/CombatRoom.unity`: 24 x 14 room, four 2-unit doorways with spawn points 5 units outside, four obstacles, invisible outer bounds, fixed-zoom orthographic camera (size 6, DEC-02) with light smoothing. Sets the Player/Enemy/Wall layers (6/7/8) and Build Settings. Placeholder sprites (white square/circle) and Walker/Runner prefabs are created when missing.
+- Input: `Assets/_Project/Input/LastStandControls.inputactions` (Move WASD/arrows, Aim mouse, Fire LMB, Sprint LShift, Reload R, Weapon1-3, CycleWeapon scroll, Restart Enter, DebugToggle F1).
+- Player: Rigidbody2D driven by Core `PlayerMovement` (continuous collision, interpolation), faces the mouse; Core `Loadout` starts with pistol (held), rifle and shotgun; hitscan per pellet with layer mask (walls stop shots); knockback scaled by enemy resistance; Core `Health` with invulnerability window. Death ends the `RunSession`, writes the JSON run log to `Application.persistentDataPath/runlogs/`, and Enter restarts with a new seed. Quitting mid-run also writes a log.
+- Enemies: `EnemyAgent` wraps Core `EnemyBrain` + `Health`; telegraph colour during wind-up; `ObjectPool` per archetype, pre-warmed (64 walkers, 32 runners); ticked from one manager loop. Spawning uses Core `SpawnTimer` + `SpawnTable` + `SpawnPointPicker` with the camera view and `RngStream.Spawns`. Enemies walk to the doorway entry before chasing directly (M1 has no flow field).
+- Feel (from `FeelData`): screen shake per weapon and on player hit, hit-stop on kill, muzzle flash, enemy hit flash, pooled tracer lines, optional audio clips.
+- HUD (uGUI, built in code): health, weapon, magazine / reserve (∞ for pistol), reload bar, kills, run time, death message. Dev overlay (editor/dev builds): build id, seed, alive enemies, FPS. F1 debug panel: god mode, spawner toggle, spawn walker/runner, spawn 50 walkers, refill ammo, kill all, time scale 0.25x/1x.
+- Build: **Last Stand > Build Windows (Development)** or `BuildTool.BuildWindowsDevFromCommandLine` writes to `../Builds/M1`. The build id (git short hash + UTC time) is written to a git-ignored Resources file only for the duration of the build.
+- Tests: EditMode `DataConversionTests` (every `WeaponStats` field carried by `WeaponData`; prototype weapons round-trip). PlayMode `PlayerWallCollisionTests` (AC-M1-01, sprinting into a wall at 0/30/-45/60/80 degrees for 3 s never crosses it) and `CombatRoomSmokeTests` (scene loads, spawner works, kills counted, pool reuse).
+
 ## Unreleased — M1 increment 2: Unity 6.3 project setup
 
 - Unity project created at the repo root with editor 6000.3.10f1 (`ProjectSettings/ProjectVersion.txt`).
