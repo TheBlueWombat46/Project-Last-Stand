@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c9ffaae68378f04a918015718145387, type: 3}
+  m_Name: FeelData
+  m_EditorClassIdentifier: LastStand.Game::LastStand.Game.FeelData
+  maxShakeOffset: 0.3
+  shakeDecayPerSecond: 2.5
+  playerHitShake: 0.45
+  hitStopOnKill: 0.025
+  muzzleFlashDuration: 0.05
+  enemyHitFlashDuration: 0.07
+  knockbackScale: 1
+  knockbackDecayPerSecond: 12
+  maxKnockbackSpeed: 10
+  tracerDuration: 0.05
+  tracerWidth: 0.05
+  fireClip: {fileID: 0}
+  enemyHitClip: {fileID: 0}
+  enemyKillClip: {fileID: 0}
+  playerHurtClip: {fileID: 0}

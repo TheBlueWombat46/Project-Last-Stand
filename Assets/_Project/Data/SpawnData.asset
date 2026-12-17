@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8351b01dc6c3efe40a17eb28a77e2238, type: 3}
+  m_Name: SpawnData
+  m_EditorClassIdentifier: LastStand.Game::LastStand.Game.SpawnData
+  initialDelay: 2
+  interval: 1.5
+  minInterval: 0.4
+  intervalDecayPerMinute: 0.3
+  perWave: 1
+  maxAlive: 40
+  entries:
+  - enemy: {fileID: 11400000, guid: 5741649721897dd448f8ba5c45058617, type: 2}
+    weight: 4
+    availableAfter: 0
+  - enemy: {fileID: 11400000, guid: 704369f17137de84eb2305b8ac763025, type: 2}
+    weight: 1
+    availableAfter: 45
+  viewMargin: 1
+  minDistanceFromPlayer: 6
+  jitter: 0.4

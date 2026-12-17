@@ -136,3 +136,15 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Plain .NET test project for the engine-free Core (see tests-dotnet/README.md).
+# Unity's rules above ignore *.csproj/*.sln; these are hand-written, so keep them.
+!/tests-dotnet/**/*.csproj
+!/tests-dotnet/*.sln
+/tests-dotnet/**/bin/
+/tests-dotnet/**/obj/
+/tests-dotnet/TestResults/
+
+# Build id written only during player builds (LastStand.Editor.BuildIdWriter)
+/Assets/_Project/Generated/
+/Assets/_Project/Generated.meta
