@@ -8,7 +8,7 @@ namespace LastStand.Core.Tests
     {
         private static MovementSettings S() => new MovementSettings
         {
-            WalkSpeed = 4f, SprintMultiplier = 1.5f, Acceleration = 40f, Deceleration = 40f,
+            WalkSpeed = 4f, SprintEnabled = true, SprintMultiplier = 1.5f, Acceleration = 40f, Deceleration = 40f,
         };
 
         private static Float2 Run(PlayerMovement m, Float2 input, bool sprint, float seconds)
@@ -70,6 +70,15 @@ namespace LastStand.Core.Tests
             Assert.That(v.Magnitude, Is.EqualTo(4f).Within(1e-4f));
             Run(m, Float2.Zero, false, 1f);
             Assert.That(m.Stamina, Is.EqualTo(1f).Within(1e-4f));
+        }
+
+        [Test]
+        public void SprintIsOffByDefault()
+        {
+            var m = new PlayerMovement(new MovementSettings { WalkSpeed = 4f });
+            var v = Run(m, Float2.Right, true, 1f);
+            Assert.That(v.Magnitude, Is.EqualTo(4f).Within(1e-4f));
+            Assert.That(m.IsSprinting, Is.False);
         }
 
         [Test]

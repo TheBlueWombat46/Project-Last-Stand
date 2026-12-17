@@ -7,6 +7,8 @@ namespace LastStand.Core.Movement
     public sealed class MovementSettings
     {
         public float WalkSpeed = 4.5f;          // units per second
+        /// <summary>Off after playtest 1: walking already outpaces enemies. May return as a weaker upgrade.</summary>
+        public bool SprintEnabled;
         public float SprintMultiplier = 1.6f;
         public float Acceleration = 40f;        // units per second^2
         public float Deceleration = 50f;
@@ -43,7 +45,7 @@ namespace LastStand.Core.Movement
             bool moving = dir.SqrMagnitude > 1e-4f;
 
             bool canSprint = !Settings.UseStamina || Stamina > 0f;
-            IsSprinting = sprintHeld && moving && canSprint;
+            IsSprinting = Settings.SprintEnabled && sprintHeld && moving && canSprint;
 
             if (Settings.UseStamina)
             {

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — playtest 1 follow-ups (Core)
+
+- `StallMonitor`: anti-stall reset. When more than half of alive enemies (min 4) have been in view for 15 s without taking damage, 1–2 random ones are reset to a spawn point (type and health kept, no reward); 15 s cooldown. All values data.
+- `RoundController`: break periods. `TimedWaves` (default, tested first): 2 min combat, then remaining enemies cleared with no reward, 30 s break (ammo refill flag on, standing in for re-equipping until stations exist), spawning resumes at break end. `ClearRounds`: round ends when all its enemies die, next round after 10 s; debug-only time limit.
+- Sprint off by default (`MovementSettings.SprintEnabled = false`); may return as a weaker upgrade.
+- New run-log events: EnemyReset, CombatEnded, CombatStarted, EnemiesCleared.
+
 ## Unreleased — M1 increment 2: playable combat room
 
 - Assemblies: `LastStand.Game` (Unity adapters over Core), `LastStand.Debug` (namespace `LastStand.DevTools`; compiled only in the editor and development builds via define constraint `UNITY_EDITOR || DEVELOPMENT_BUILD`), `LastStand.Editor` (tools), `LastStand.Tests.PlayMode`.

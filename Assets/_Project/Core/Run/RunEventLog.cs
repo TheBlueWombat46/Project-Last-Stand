@@ -19,6 +19,10 @@ namespace LastStand.Core.Run
         PlayerDied,
         RunEnded,
         Note,
+        EnemyReset,      // anti-stall: moved back to a spawn point, no reward
+        CombatEnded,     // value = round number
+        CombatStarted,   // value = round number
+        EnemiesCleared,  // phase end removed enemies with no reward; value = count
     }
 
     public struct RunEvent
