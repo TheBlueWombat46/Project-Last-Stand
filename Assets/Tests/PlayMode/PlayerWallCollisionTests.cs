@@ -36,6 +36,7 @@ namespace LastStand.Tests.PlayMode
             _wall.AddComponent<BoxCollider2D>().size = new Vector2(WallThickness, 400f);
 
             _data = ScriptableObject.CreateInstance<PlayerData>(); // prototype defaults: walk 4.5, sprint x1.6
+            _data.sprintEnabled = true; // sprint is off in the game since playtest 1; the test still uses top speed
             _player = new GameObject("Test Player");
             _player.layer = Layers.Player;
             _player.transform.position = (Vector3)(Origin + new Vector2(1f, 0f));

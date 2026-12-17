@@ -22,6 +22,7 @@ namespace LastStand.Game
         [SerializeField] private PlayerData playerData;
         [SerializeField] private FeelData feelData;
         [SerializeField] private SpawnData spawnData;
+        [SerializeField] private RoundData roundData;
         [Tooltip("Pistol (secondary) first so it is held at the start; primaries fill slots 1 and 2 in order.")]
         [SerializeField] private WeaponData[] startingWeapons = Array.Empty<WeaponData>();
         [SerializeField] private EnemyManager.PoolEntry[] enemyPools = Array.Empty<EnemyManager.PoolEntry>();
@@ -40,7 +41,11 @@ namespace LastStand.Game
 
         private InputAction _restart;
 
+        /// <summary>Debug: round mode chosen from the panel; survives the scene reload that restarts the run.</summary>
+        private static RoundMode? _modeOverride;
+
         public RunSession Session { get; private set; }
+        public RoundController Rounds { get; private set; }
         public Rng WeaponRng { get; private set; }
         public PlayerController Player => player;
         public EnemyManager Enemies => enemies;
@@ -56,6 +61,12 @@ namespace LastStand.Game
             Session = new RunSession(RunSession.NewSeed(), BuildInfo.Id);
             WeaponRng = Session.Rng.Get(RngStream.Weapons);
 
+            RoundSettings roundSettings = roundData != null ? roundData.ToSettings() : new RoundSettings();
+            if (_modeOverride.HasValue) roundSettings.Mode = _modeOverride.Value;
+            Rounds = new RoundController(roundSettings);
+            Rounds.CombatEnded += OnCombatEnded;
+            Rounds.CombatStarted += OnCombatStarted;
+
             controls.Enable();
             _restart = controls.FindAction("Gameplay/Restart", true);
 
@@ -63,7 +74,7 @@ namespace LastStand.Game
             player.Init(this, playerData, feelData, startingWeapons, controls, cam);
             cameraFollow.Init(player.transform, feelData);
             tracers.Init(feelData);
-            enemies.Init(this, enemyPools, spawnData, feelData, spawnPoints, roomBounds);
+            enemies.Init(this, enemyPools, spawnData, feelData, spawnPoints, roomBounds, Rounds);
             hud.Init(this);
         }
 
@@ -78,11 +89,29 @@ namespace LastStand.Game
             if (!Session.IsOver)
             {
                 Session.Tick(Time.deltaTime);
+                Rounds.Tick(Time.deltaTime);
             }
             else if (_restart.WasPressedThisFrame())
             {
                 Restart();
             }
+        }
+
+        private void OnCombatEnded(int round)
+        {
+            Session.Log.Add(Session.Time, RunEventType.CombatEnded, Rounds.Settings.Mode.ToString(), null, round);
+            if (Rounds.Settings.Mode == RoundMode.TimedWaves)
+            {
+                // Survivors are removed with no kill credit and no score (playtest 1).
+                int cleared = enemies.ClearAllWithoutCredit();
+                Session.Log.Add(Session.Time, RunEventType.EnemiesCleared, null, null, cleared);
+            }
+            if (Rounds.Settings.RefillAmmoOnBreak) player.Loadout.RefillAll();
+        }
+
+        private void OnCombatStarted(int round)
+        {
+            Session.Log.Add(Session.Time, RunEventType.CombatStarted, Rounds.Settings.Mode.ToString(), null, round);
         }
 
         /// <summary>An enemy attack landed (EnemyBrain resolved a hit in range).</summary>
@@ -149,5 +178,14 @@ namespace LastStand.Game
         public void RefillAmmo() => player.Loadout.RefillAll();
 
         public void KillAllEnemies() => enemies.KillAll("debug");
+
+        public void SkipPhase() => Rounds.SkipPhase();
+
+        /// <summary>Switches TimedWaves / ClearRounds and restarts the run.</summary>
+        public void SwitchRoundMode()
+        {
+            _modeOverride = Rounds.Settings.Mode == RoundMode.TimedWaves ? RoundMode.ClearRounds : RoundMode.TimedWaves;
+            Restart();
+        }
     }
 }

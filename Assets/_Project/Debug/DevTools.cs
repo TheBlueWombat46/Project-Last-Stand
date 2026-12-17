@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LastStand.Core.Run;
 using LastStand.Game;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -46,7 +47,7 @@ namespace LastStand.DevTools
             _toggle = _game.Controls.FindAction("Gameplay/DebugToggle", true);
             Canvas canvas = UiFactory.CreateCanvas("Dev Overlay", transform, 50);
             _text = UiFactory.CreateText("DevText", canvas.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-24f, -20f),
-                new Vector2(520f, 160f), 22, TextAnchor.UpperRight);
+                new Vector2(520f, 190f), 22, TextAnchor.UpperRight);
             _text.color = new Color(0.7f, 1f, 0.7f, 0.9f);
         }
 
@@ -60,8 +61,8 @@ namespace LastStand.DevTools
             float fps = _frames / _elapsed;
             _frames = 0;
             _elapsed = 0f;
-            _text.text = string.Format("build {0}\nseed {1}\nenemies {2}\nFPS {3:0}\nF1 debug panel",
-                BuildInfo.Id, _game.Session.Seed, _game.Enemies.AliveCount, fps);
+            _text.text = string.Format("build {0}\nseed {1}\nenemies {2}\nstall resets {3}\nFPS {4:0}\nF1 debug panel",
+                BuildInfo.Id, _game.Session.Seed, _game.Enemies.AliveCount, _game.Enemies.StallResets, fps);
         }
     }
 
@@ -85,11 +86,18 @@ namespace LastStand.DevTools
         private void OnGUI()
         {
             if (_game == null) return;
-            GUILayout.BeginArea(new Rect(16f, 120f, 260f, 520f), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(16f, 120f, 300f, 640f), GUI.skin.box);
             GUILayout.Label("Debug (F1)");
 
             _game.Player.GodMode = GUILayout.Toggle(_game.Player.GodMode, " God mode");
             _game.Enemies.SpawnerEnabled = GUILayout.Toggle(_game.Enemies.SpawnerEnabled, " Spawner on");
+            _game.Enemies.AntiStallEnabled = GUILayout.Toggle(_game.Enemies.AntiStallEnabled, " Anti-stall reset");
+
+            GUILayout.Label("Rounds: " + _game.Rounds.Settings.Mode + " (round " + _game.Rounds.Round + ", " + _game.Rounds.Phase + ")");
+            if (GUILayout.Button("Skip phase")) _game.SkipPhase();
+            if (GUILayout.Button(_game.Rounds.Settings.Mode == RoundMode.TimedWaves
+                    ? "Switch to clear-rounds (restarts)"
+                    : "Switch to timed waves (restarts)")) _game.SwitchRoundMode();
 
             for (int i = 0; i < _ids.Count; i++)
                 if (GUILayout.Button(_spawnLabels[i])) _game.SpawnEnemies(_ids[i], 1);

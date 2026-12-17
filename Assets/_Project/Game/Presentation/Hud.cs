@@ -1,4 +1,5 @@
 using LastStand.Core.Combat;
+using LastStand.Core.Run;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,6 +20,7 @@ namespace LastStand.Game
         private RectTransform _reloadFill;
         private Text _killsText;
         private Text _timeText;
+        private Text _roundText;
         private Text _deathText;
 
         private int _shownHealth = -1;
@@ -26,6 +28,8 @@ namespace LastStand.Game
         private int _shownMag = -1, _shownReserve = -1;
         private int _shownKills = -1;
         private int _shownSeconds = -1;
+        private int _shownRound = -1, _shownRoundValue = -1;
+        private RoundPhase _shownPhase;
         private bool _shownDead;
 
         public void Init(CombatRoomGame game)
@@ -46,6 +50,9 @@ namespace LastStand.Game
 
             _killsText = UiFactory.CreateText("Kills", root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(40f, -30f), new Vector2(400f, 40f), 32, TextAnchor.UpperLeft);
             _timeText = UiFactory.CreateText("Time", root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(300f, 40f), 36, TextAnchor.UpperCenter);
+
+            _roundText = UiFactory.CreateText("Round", root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -76f), new Vector2(700f, 40f), 30, TextAnchor.UpperCenter);
+            _roundText.color = new Color(1f, 0.92f, 0.6f, 1f);
 
             _deathText = UiFactory.CreateText("Death", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1200f, 120f), 64, TextAnchor.MiddleCenter);
             _deathText.text = "You died — Enter to restart";
@@ -104,6 +111,8 @@ namespace LastStand.Game
                 _timeText.text = (seconds / 60).ToString("00") + ":" + (seconds % 60).ToString("00");
             }
 
+            UpdateRound();
+
             bool dead = _game.Session.IsOver;
             if (dead != _shownDead)
             {
@@ -111,5 +120,26 @@ namespace LastStand.Game
                 _deathText.gameObject.SetActive(dead);
             }
         }
+
+        /// <summary>"Round N — Combat m:ss", "Break m:ss", or "Round N — X left" in clear-rounds combat.</summary>
+        private void UpdateRound()
+        {
+            RoundController r = _game.Rounds;
+            if (r == null) return;
+            bool clearCombat = r.Phase == RoundPhase.Combat && r.TimeRemaining < 0f;
+            int value = clearCombat ? r.RoundEnemiesRemaining : Mathf.CeilToInt(r.TimeRemaining);
+            if (r.Round == _shownRound && r.Phase == _shownPhase && value == _shownRoundValue) return;
+            _shownRound = r.Round;
+            _shownPhase = r.Phase;
+            _shownRoundValue = value;
+            if (r.Phase == RoundPhase.Break)
+                _roundText.text = "Break " + Clock(value);
+            else if (clearCombat)
+                _roundText.text = "Round " + r.Round + " — " + value + " left";
+            else
+                _roundText.text = "Round " + r.Round + " — Combat " + Clock(value);
+        }
+
+        private static string Clock(int seconds) => (seconds / 60) + ":" + (seconds % 60).ToString("00");
     }
 }

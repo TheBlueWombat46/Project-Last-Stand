@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Walker
   m_EditorClassIdentifier: LastStand.Game::LastStand.Game.EnemyData
   id: walker
-  maxHealth: 36
+  maxHealth: 24
   moveSpeed: 1.4
   attackDamage: 12
   attackRange: 0.9

@@ -33,6 +33,8 @@ namespace LastStand.Game
         private readonly List<EnemyAgent> _alive = new List<EnemyAgent>(256);
         private readonly List<Float2> _spawnPositions = new List<Float2>(8);
         private readonly List<int> _pickScratch = new List<int>(8);
+        private readonly Dictionary<int, EnemyAgent> _byStableId = new Dictionary<int, EnemyAgent>(256);
+        private readonly List<int> _resetIds = new List<int>(4);
 
         private CombatRoomGame _game;
         private SpawnData _spawnData;
@@ -42,6 +44,8 @@ namespace LastStand.Game
         private SpawnTable _table;
         private Rng _rng;
         private Rect _room;
+        private StallMonitor _stall;
+        private RoundController _rounds;
 
         public int AliveCount => _alive.Count;
         public bool SpawnerEnabled
@@ -50,8 +54,14 @@ namespace LastStand.Game
             set { if (_timer != null) _timer.Enabled = value; }
         }
         public IReadOnlyList<EnemyAgent> Alive => _alive;
+        public int StallResets => _stall != null ? _stall.TotalResets : 0;
+        public bool AntiStallEnabled
+        {
+            get => _stall != null && _stall.Settings.Enabled;
+            set { if (_stall != null) _stall.Settings.Enabled = value; }
+        }
 
-        public void Init(CombatRoomGame game, PoolEntry[] pools, SpawnData spawnData, FeelData feel, SpawnPoint[] points, Rect room)
+        public void Init(CombatRoomGame game, PoolEntry[] pools, SpawnData spawnData, FeelData feel, SpawnPoint[] points, Rect room, RoundController rounds)
         {
             _game = game;
             _spawnData = spawnData;
@@ -61,6 +71,8 @@ namespace LastStand.Game
             _rng = game.Session.Rng.Get(RngStream.Spawns);
             _timer = new SpawnTimer(spawnData.ToTimerSettings());
             _table = spawnData.ToTable();
+            _stall = new StallMonitor(spawnData.ToStallSettings());
+            _rounds = rounds;
 
             _spawnPositions.Clear();
             foreach (SpawnPoint p in points) _spawnPositions.Add(((Vector2)p.transform.position).ToFloat2());
@@ -109,9 +121,10 @@ namespace LastStand.Game
             Vector2 playerPos = player.Position;
             bool playerAlive = !session.IsOver;
 
-            if (playerAlive)
+            if (playerAlive && _rounds.SpawningAllowed)
             {
-                int toSpawn = _timer.Tick(dt, _alive.Count);
+                // The timer only runs during combat, so its pressure ramp continues across waves.
+                int toSpawn = _rounds.ConsumeSpawns(_timer.Tick(dt, _alive.Count));
                 for (int i = 0; i < toSpawn; i++)
                 {
                     string id = _table.Pick(session.Time, _rng);
@@ -124,6 +137,23 @@ namespace LastStand.Game
                 EnemyAgent e = _alive[i];
                 if (e.Simulate(dt, playerPos, playerAlive, _room, _feel)) _game.DamagePlayer(e);
             }
+
+            UpdateStallMonitor(dt);
+        }
+
+        private void UpdateStallMonitor(float dt)
+        {
+            Rect view = _game.CameraFollow.ViewRect;
+            for (int i = 0; i < _alive.Count; i++)
+            {
+                EnemyAgent e = _alive[i];
+                _stall.UpdateEnemy(e.StableId, view.Contains(e.Body.position), dt);
+            }
+            _stall.Evaluate(dt, _rng, _resetIds);
+            for (int i = 0; i < _resetIds.Count; i++)
+            {
+                if (_byStableId.TryGetValue(_resetIds[i], out EnemyAgent e)) ResetToSpawnPoint(e);
+            }
         }
 
         private void Update()
@@ -135,16 +165,25 @@ namespace LastStand.Game
         /// <summary>Spawns at a point chosen by Core SpawnPointPicker (outside the view when possible).</summary>
         public EnemyAgent SpawnAtPoint(string enemyId)
         {
-            if (_points.Length == 0) return null;
+            if (!PickSpawn(out Vector2 pos, out Vector2 entry, out bool hasEntry)) return null;
+            return Spawn(enemyId, pos, entry, hasEntry);
+        }
+
+        private bool PickSpawn(out Vector2 position, out Vector2 entry, out bool hasEntry)
+        {
+            position = entry = Vector2.zero;
+            hasEntry = false;
+            if (_points.Length == 0) return false;
             Rect view = _game.CameraFollow.ViewRect;
             int index = SpawnPointPicker.Pick(_spawnPositions, _game.Player.Position.ToFloat2(), view.ToRect2(),
                 _spawnData.viewMargin, _spawnData.minDistanceFromPlayer, _rng, _pickScratch);
-            if (index < 0) return null;
+            if (index < 0) return false;
             SpawnPoint point = _points[index];
             float j = _spawnData.jitter;
-            Vector2 pos = (Vector2)point.transform.position + new Vector2(_rng.Range(-j, j), _rng.Range(-j, j));
-            bool hasEntry = point.entry != null;
-            return Spawn(enemyId, pos, hasEntry ? (Vector2)point.entry.position : pos, hasEntry);
+            position = (Vector2)point.transform.position + new Vector2(_rng.Range(-j, j), _rng.Range(-j, j));
+            hasEntry = point.entry != null;
+            entry = hasEntry ? (Vector2)point.entry.position : position;
+            return true;
         }
 
         public EnemyAgent Spawn(string enemyId, Vector2 position, Vector2 waypoint, bool hasWaypoint)
@@ -154,6 +193,8 @@ namespace LastStand.Game
             agent.Spawn(position, waypoint, hasWaypoint);
             agent.AliveIndex = _alive.Count;
             _alive.Add(agent);
+            _byStableId[agent.StableId] = agent;
+            _stall.Register(agent.StableId);
             _game.Session.Log.Add(_game.Session.Time, RunEventType.EnemySpawned, a.Data.id);
             return agent;
         }
@@ -163,6 +204,7 @@ namespace LastStand.Game
             if (!enemy.IsAlive) return;
             RunEventLog log = _game.Session.Log;
             log.Add(_game.Session.Time, RunEventType.EnemyHit, weaponId, enemy.Data.id, damage);
+            _stall.NotifyDamaged(enemy.StableId);
             bool killed = enemy.TakeHit(damage, weaponId, direction, knockback, _feel);
             if (killed)
             {
@@ -183,11 +225,33 @@ namespace LastStand.Game
             _game.Session.Log.Add(_game.Session.Time, RunEventType.EnemyKilled, enemy.Data.id, weaponId);
             Remove(enemy);
             _archetypes[enemy.Data.id].Pool.Release(enemy);
+            _rounds.NotifyEnemyKilled();
         }
 
         public void KillAll(string cause)
         {
             for (int i = _alive.Count - 1; i >= 0; i--) Kill(_alive[i], cause);
+        }
+
+        /// <summary>Removes every alive enemy with no kill credit (end of a timed wave). Returns how many.</summary>
+        public int ClearAllWithoutCredit()
+        {
+            int count = _alive.Count;
+            for (int i = _alive.Count - 1; i >= 0; i--)
+            {
+                EnemyAgent e = _alive[i];
+                e.Brain.Kill();
+                Remove(e);
+                _archetypes[e.Data.id].Pool.Release(e);
+            }
+            return count;
+        }
+
+        private void ResetToSpawnPoint(EnemyAgent enemy)
+        {
+            if (!PickSpawn(out Vector2 pos, out Vector2 entry, out bool hasEntry)) return;
+            enemy.ResetTo(pos, entry, hasEntry);
+            _game.Session.Log.Add(_game.Session.Time, RunEventType.EnemyReset, enemy.Data.id);
         }
 
         private void Remove(EnemyAgent enemy)
@@ -199,6 +263,8 @@ namespace LastStand.Game
             moved.AliveIndex = i;
             _alive.RemoveAt(last);
             enemy.AliveIndex = -1;
+            _byStableId.Remove(enemy.StableId);
+            _stall.Unregister(enemy.StableId);
         }
     }
 }

@@ -9,6 +9,8 @@ namespace LastStand.Game
     {
         [Header("Movement")]
         [Min(0f)] public float walkSpeed = 4.5f;
+        [Tooltip("Off after playtest 1: walking already outpaces enemies. May return later as a weaker upgrade.")]
+        public bool sprintEnabled;
         [Min(1f)] public float sprintMultiplier = 1.6f;
         [Min(0f)] public float acceleration = 40f;
         [Min(0f)] public float deceleration = 50f;
@@ -29,6 +31,7 @@ namespace LastStand.Game
         public MovementSettings ToMovementSettings() => new MovementSettings
         {
             WalkSpeed = walkSpeed,
+            SprintEnabled = sprintEnabled,
             SprintMultiplier = sprintMultiplier,
             Acceleration = acceleration,
             Deceleration = deceleration,
@@ -41,6 +44,7 @@ namespace LastStand.Game
         public void CopyFrom(MovementSettings m)
         {
             walkSpeed = m.WalkSpeed;
+            sprintEnabled = m.SprintEnabled;
             sprintMultiplier = m.SprintMultiplier;
             acceleration = m.Acceleration;
             deceleration = m.Deceleration;

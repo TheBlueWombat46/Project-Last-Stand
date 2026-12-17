@@ -137,6 +137,7 @@ namespace LastStand.Editor
             so.FindProperty("playerData").objectReferenceValue = playerData;
             so.FindProperty("feelData").objectReferenceValue = AssetDatabase.LoadAssetAtPath<FeelData>(PrototypeDataGenerator.FeelPath);
             so.FindProperty("spawnData").objectReferenceValue = AssetDatabase.LoadAssetAtPath<SpawnData>(PrototypeDataGenerator.SpawnPath);
+            so.FindProperty("roundData").objectReferenceValue = AssetDatabase.LoadAssetAtPath<RoundData>(PrototypeDataGenerator.RoundPath);
             SetArray(so.FindProperty("startingWeapons"), new Object[]
             {
                 AssetDatabase.LoadAssetAtPath<WeaponData>(PrototypeDataGenerator.PistolPath),

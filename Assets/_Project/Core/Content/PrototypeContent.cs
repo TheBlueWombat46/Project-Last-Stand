@@ -32,13 +32,13 @@ namespace LastStand.Core.Content
 
         public static EnemyDefinition Walker() => new EnemyDefinition
         {
-            Id = "walker", MaxHealth = 36f, MoveSpeed = 1.4f, AttackDamage = 12f, AttackRange = 0.9f,
+            Id = "walker", MaxHealth = 24f, MoveSpeed = 1.4f, AttackDamage = 12f, AttackRange = 0.9f,
             AttackWindup = 0.4f, AttackCooldown = 1.1f, KnockbackResistance = 0f,
         };
 
         public static EnemyDefinition Runner() => new EnemyDefinition
         {
-            Id = "runner", MaxHealth = 22f, MoveSpeed = 3.4f, AttackDamage = 8f, AttackRange = 0.8f,
+            Id = "runner", MaxHealth = 12f, MoveSpeed = 3.4f, AttackDamage = 8f, AttackRange = 0.8f,
             AttackWindup = 0.25f, AttackCooldown = 0.8f, KnockbackResistance = 0f,
         };
 

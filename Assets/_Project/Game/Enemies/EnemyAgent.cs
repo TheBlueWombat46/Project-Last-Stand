@@ -20,6 +20,8 @@ namespace LastStand.Game
         private bool _hasWaypoint;
         private float _flashTimer;
 
+        /// <summary>Stable id for Core trackers (StallMonitor).</summary>
+        public int StableId { get; private set; }
         public EnemyData Data { get; private set; }
         public EnemyBrain Brain { get; private set; }
         public Health Health { get; private set; }
@@ -32,6 +34,7 @@ namespace LastStand.Game
         public void Setup(EnemyData data)
         {
             Data = data;
+            StableId = GetInstanceID();
             _definition = data.ToDefinition();
             Brain = new EnemyBrain(_definition);
             Health = new Health(_definition.MaxHealth);
@@ -60,6 +63,18 @@ namespace LastStand.Game
             _waypoint = waypoint;
             _hasWaypoint = hasWaypoint;
             if (body != null) body.color = Data.color;
+        }
+
+        /// <summary>Anti-stall reset: back to a spawn point, same type and current health, chasing again.</summary>
+        public void ResetTo(Vector2 position, Vector2 waypoint, bool hasWaypoint)
+        {
+            transform.position = position;
+            _rb.position = position;
+            _rb.linearVelocity = Vector2.zero;
+            Brain.Activate(_definition);
+            _knockback = Vector2.zero;
+            _waypoint = waypoint;
+            _hasWaypoint = hasWaypoint;
         }
 
         /// <returns>True when an attack lands on the player this step.</returns>

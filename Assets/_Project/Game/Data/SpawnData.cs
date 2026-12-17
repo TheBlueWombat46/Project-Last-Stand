@@ -18,6 +18,23 @@ namespace LastStand.Game
             [Min(0f)] public float availableAfter;
         }
 
+        /// <summary>Field names match Core <see cref="StallMonitorSettings"/>.</summary>
+        [Serializable]
+        public sealed class StallSettings
+        {
+            public bool enabled = true;
+            [Tooltip("Seconds an enemy must stay in view without taking damage to count as stalled.")]
+            [Min(0.1f)] public float stallSeconds = 15f;
+            [Tooltip("Share of alive enemies that must be stalled before a reset (0.5 = more than half).")]
+            [Range(0f, 1f)] public float majorityFraction = 0.5f;
+            [Min(1)] public int minResets = 1;
+            [Min(1)] public int maxResets = 2;
+            [Tooltip("Seconds after a reset before the next one.")]
+            [Min(0f)] public float cooldown = 15f;
+            [Tooltip("Below this many alive enemies nothing is reset.")]
+            [Min(1)] public int minAlive = 4;
+        }
+
         [Header("Timer")]
         [Min(0f)] public float initialDelay = 2f;
         [Min(0.05f)] public float interval = 1.5f;
@@ -29,12 +46,26 @@ namespace LastStand.Game
         [Header("Table")]
         public List<Entry> entries = new List<Entry>();
 
+        [Header("Anti-stall reset (playtest 1)")]
+        public StallSettings antiStall = new StallSettings();
+
         [Header("Spawn points")]
         [Tooltip("Points inside the camera view expanded by this margin are skipped.")]
         [Min(0f)] public float viewMargin = 1f;
         [Min(0f)] public float minDistanceFromPlayer = 6f;
         [Tooltip("Random offset so a wave does not stack on one point.")]
         [Min(0f)] public float jitter = 0.4f;
+
+        public StallMonitorSettings ToStallSettings() => new StallMonitorSettings
+        {
+            Enabled = antiStall.enabled,
+            StallSeconds = antiStall.stallSeconds,
+            MajorityFraction = antiStall.majorityFraction,
+            MinResets = antiStall.minResets,
+            MaxResets = antiStall.maxResets,
+            Cooldown = antiStall.cooldown,
+            MinAlive = antiStall.minAlive,
+        };
 
         public SpawnTimerSettings ToTimerSettings() => new SpawnTimerSettings
         {

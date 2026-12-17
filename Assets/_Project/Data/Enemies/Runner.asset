@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Runner
   m_EditorClassIdentifier: LastStand.Game::LastStand.Game.EnemyData
   id: runner
-  maxHealth: 22
+  maxHealth: 12
   moveSpeed: 3.4
   attackDamage: 8
   attackRange: 0.8

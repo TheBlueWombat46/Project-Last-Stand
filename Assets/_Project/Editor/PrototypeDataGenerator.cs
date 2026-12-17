@@ -22,6 +22,7 @@ namespace LastStand.Editor
         public const string PlayerPath = DataRoot + "/PlayerData.asset";
         public const string SpawnPath = DataRoot + "/SpawnData.asset";
         public const string FeelPath = DataRoot + "/FeelData.asset";
+        public const string RoundPath = DataRoot + "/RoundData.asset";
 
         [MenuItem("Last Stand/Generate Prototype Data")]
         public static void Generate()
@@ -58,6 +59,7 @@ namespace LastStand.Editor
             });
 
             created += CreateIfMissing<FeelData>(FeelPath, f => { });
+            created += CreateIfMissing<RoundData>(RoundPath, r => r.CopyFrom(new LastStand.Core.Run.RoundSettings()));
 
             created += CreateIfMissing<SpawnData>(SpawnPath, s =>
             {
